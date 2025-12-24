@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kids Library</title>
+  <style>
+    body { font-family: Arial; max-width: 900px; margin: auto; background: #f7f7f7; padding: 20px; }
+    .form-container, .book-card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px #ccc; }
+    input, button { width: 100%; padding: 10px; margin: 8px 0; }
+    button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+    .delete-btn { background: #e63946; color: white; border: none; padding: 8px; cursor: pointer; border-radius: 5px; margin-top: 5px; }
+    .delete-btn:hover { background: #d62828; }
+  </style>
+</head>
+<body>
+
+<h1>📚 Kids Library</h1>
+
+<div class="form-container">
+  <h2>Add Book</h2>
+
+  <input id="title" placeholder="Book Title">
+  <input id="author" placeholder="Author Name">
+  <input id="category" placeholder="Category Name">
+
+  <button onclick="addBook()">Add Book</button>
+</div>
+
+<h2>All Books</h2>
+<div id="books"></div>
+
+<script>
+async function fetchBooks() {
+  const res = await fetch('http://localhost:3000/books');
+  const data = await res.json();
+  const booksDiv = document.getElementById('books');
+  booksDiv.innerHTML = "";
+
+  data.forEach(book => {
+    booksDiv.innerHTML += `
+      <div class="book-card">
+        <h3>${book.title || 'No Title'}</h3>
+        <p><b>Author:</b> ${book.author || 'Unknown Author'}</p>
+        <p><b>Category:</b> ${book.category || 'Unknown Category'}</p>
+        <button class="delete-btn" onclick="deleteBook(${book.id})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+async function addBook() {
+  const title = document.getElementById('title').value.trim();
+  const author = document.getElementById('author').value.trim();
+  const category = document.getElementById('category').value.trim();
+
+  if (!title || !author || !category) {
+    alert("Fill all fields");
+    return;
+  }
+
+  const res = await fetch('http://localhost:3000/books', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ title, author, category })
+  });
+
+  await res.json();
+  document.getElementById('title').value = "";
+  document.getElementById('author').value = "";
+  document.getElementById('category').value = "";
+  fetchBooks();
+}
+
+async function deleteBook(id) {
+  await fetch(`http://localhost:3000/books/${id}`, { method: 'DELETE' });
+  fetchBooks();
+}
+
+// تحميل الكتب عند فتح الصفحة
+fetchBooks();
+</script>
+
+</body>
+</html>
